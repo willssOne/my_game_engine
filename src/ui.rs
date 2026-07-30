@@ -1,43 +1,27 @@
 use bevy::prelude::*;
+use bevy_egui::{EguiContexts, EguiPlugin};
 
 pub struct GameUIPlugin;
 
 impl Plugin for GameUIPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, setup_ui).add_systems(Startup, button_interactions);
+        app
+        .add_systems(Update, ui_runtime)
+        .add_systems(Startup, button_interactions)
+        .add_plugins(EguiPlugin::default());
     }
 }
 
 fn button_interactions()
 {
-    println!("setting up ui button interacitons")
+    println!("Setting up ui button interacitons")
 }
 
-fn setup_ui(mut commands: Commands)
+fn ui_runtime(mut contexts: EguiContexts)
 {
-    commands.spawn(
-        Node {
-            width: Val::Percent(100.),
-            height: Val::Percent(100.),
-            
-            display: Display::Flex,
-            flex_direction: FlexDirection::Column,
+    println!("Setting up UI!");
+    egui::Window::new("Engine Window").show(contexts.ctx_mut().unwrap(), |ui|
+    {
 
-            justify_content: JustifyContent::Center,
-            align_items: AlignItems::Center,
-
-            row_gap: Val::Px(20.),
-
-            ..default()
-        
-        })
-        .with_children(|parent| {
-            parent.spawn((
-                Text::new("test bro"),
-                TextFont {
-                    font_size: FontSize::Px(64.0),
-                    ..default()
-                },
-            ));
-        });
+    });
 }
