@@ -1,27 +1,38 @@
 use bevy::prelude::*;
-use bevy_egui::{EguiContexts, EguiPlugin};
+use bevy_egui::{
+    EguiContexts,
+    EguiPlugin,
+    EguiPrimaryContextPass,
+};
+use bevy_egui::egui::{self, LayerId, Ui, UiBuilder};
 
 pub struct GameUIPlugin;
 
 impl Plugin for GameUIPlugin {
     fn build(&self, app: &mut App) {
         app
-        .add_systems(Update, ui_runtime)
-        .add_systems(Startup, button_interactions)
-        .add_plugins(EguiPlugin::default());
+            .add_plugins(EguiPlugin::default())
+            .add_systems(EguiPrimaryContextPass, ui_runtime);
     }
 }
 
-fn button_interactions()
-{
-    println!("Setting up ui button interacitons")
-}
+fn ui_runtime(mut contexts: EguiContexts) -> Result {
+    let ctx = contexts.ctx_mut()?;
 
-fn ui_runtime(mut contexts: EguiContexts)
-{
-    println!("Setting up UI!");
-    egui::Window::new("Engine Window").show(contexts.ctx_mut().unwrap(), |ui|
-    {
+    let mut viewport_ui = Ui::new(
+        ctx.clone(),
+        "viewport".into(),
+        UiBuilder::new()
+            .layer_id(LayerId::background())
+            .max_rect(ctx.viewport_rect()),
+    );
 
-    });
+    egui::Panel::right("Outliner")
+        .default_size(250.0)
+        .resizable(true)
+        .show(&mut viewport_ui, |ui| {
+            ui.heading("Outliner");
+        });
+
+    Ok(())
 }

@@ -34,4 +34,11 @@ fn setup(mut commands : Commands, mut meshes: ResMut<Assets<Mesh>>, mut material
         },
         Transform::from_xyz(0., 5., 10.)
     ));
+
+    // Directional Light
+    commands.spawn((
+        DirectionalLight {
+            ..default()
+        },
+    ));
 }

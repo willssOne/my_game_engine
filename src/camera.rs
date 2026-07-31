@@ -1,6 +1,12 @@
 use bevy::prelude::*;
 use bevy::input::mouse::MouseMotion;
-use bevy::window::{CursorGrabMode, CursorOptions, PrimaryWindow};
+use bevy::window::{ CursorGrabMode, CursorOptions, PrimaryWindow };
+use bevy_egui::EguiContexts;
+
+#[derive(Resource)]
+pub struct CameraSettings {
+    camera_look_button : MouseButton,
+}
 
 #[derive(Component)]
 pub struct MainCamera;
@@ -26,33 +32,52 @@ pub struct CameraPlugin;
 
 impl Plugin for CameraPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, setup_camera)
-            .add_systems(
-                Update,
-                (grab_cursor, camera_look, camera_movement).chain(),
-            );
+        app.add_systems(Startup, setup_camera).add_systems(
+            Update,
+            (grab_cursor, camera_look, camera_movement).chain()
+        );
     }
 }
 
 fn grab_cursor(
+    mut contexts: EguiContexts,
     mut cursor_options: Single<&mut CursorOptions, With<PrimaryWindow>>,
     mouse: Res<ButtonInput<MouseButton>>,
-    key: Res<ButtonInput<KeyCode>>,
-) {
-    if mouse.just_pressed(MouseButton::Left) {
+    settings: Res<CameraSettings>,
+) -> Result {
+    let ctx = contexts.ctx_mut()?;
+
+    if ctx.is_pointer_over_egui() {
+        cursor_options.grab_mode = CursorGrabMode::None;
+        cursor_options.visible = true;
+        return Ok(());
+    }
+
+    if mouse.pressed(settings.camera_look_button) {
         cursor_options.grab_mode = CursorGrabMode::Locked;
         cursor_options.visible = false;
-    }
-    if key.just_pressed(KeyCode::Escape) {
+    } else {
         cursor_options.grab_mode = CursorGrabMode::None;
         cursor_options.visible = true;
     }
+
+    Ok(())
 }
 
 fn camera_look(
+    mut contexts: EguiContexts,
+    mouse: Res<ButtonInput<MouseButton>>,
     mut mouse_motion: MessageReader<MouseMotion>,
     mut camera: Single<(&mut Transform, &mut CameraController), With<MainCamera>>,
-) {
+    settings: Res<CameraSettings>,
+) -> Result {
+    let ctx = contexts.ctx_mut()?;
+
+    if !mouse.pressed(settings.camera_look_button) || ctx.is_pointer_over_egui() {
+        mouse_motion.clear();
+        return Ok(());
+    }
+
     let (transform, controller) = &mut *camera;
 
     let mut delta = Vec2::ZERO;
@@ -61,7 +86,7 @@ fn camera_look(
     }
 
     if delta == Vec2::ZERO {
-        return;
+        return Ok(());
     }
 
     controller.yaw -= delta.x * controller.sensitivity;
@@ -70,8 +95,10 @@ fn camera_look(
     controller.pitch = controller.pitch.clamp(-1.54, 1.54);
 
     transform.rotation =
-        Quat::from_axis_angle(Vec3::Y, controller.yaw)
-            * Quat::from_axis_angle(Vec3::X, controller.pitch);
+        Quat::from_axis_angle(Vec3::Y, controller.yaw) *
+        Quat::from_axis_angle(Vec3::X, controller.pitch);
+
+    Ok(())
 }
 
 fn camera_movement(
@@ -119,7 +146,13 @@ fn setup_camera(mut commands: Commands) {
             pitch,
         },
         Transform::from_xyz(0.0, 5.0, 10.0).with_rotation(
-            Quat::from_axis_angle(Vec3::Y, yaw) * Quat::from_axis_angle(Vec3::X, pitch),
+            Quat::from_axis_angle(Vec3::Y, yaw) * Quat::from_axis_angle(Vec3::X, pitch)
         ),
     ));
+
+    commands.insert_resource(
+        CameraSettings {
+            camera_look_button: MouseButton::Right,
+        }
+    );
 }
