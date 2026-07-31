@@ -6,3 +6,4 @@ edition = "2024"
 [dependencies]
 bevy = "0.19"
 bevy_egui = "0.41.1"
+rand = "0.10.2"
