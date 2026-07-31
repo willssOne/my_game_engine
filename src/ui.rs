@@ -1,18 +1,12 @@
 use bevy::prelude::*;
-use bevy_egui::{
-    EguiContexts,
-    EguiPlugin,
-    EguiPrimaryContextPass,
-};
-use bevy_egui::egui::{self, LayerId, Ui, UiBuilder};
+use bevy_egui::{ EguiContexts, EguiPlugin, EguiPrimaryContextPass };
+use bevy_egui::egui::{ self, LayerId, Ui, UiBuilder };
 
 pub struct GameUIPlugin;
 
 impl Plugin for GameUIPlugin {
     fn build(&self, app: &mut App) {
-        app
-            .add_plugins(EguiPlugin::default())
-            .add_systems(EguiPrimaryContextPass, ui_runtime);
+        app.add_plugins(EguiPlugin::default()).add_systems(EguiPrimaryContextPass, ui_runtime);
     }
 }
 
@@ -32,6 +26,9 @@ fn ui_runtime(mut contexts: EguiContexts) -> Result {
         .resizable(true)
         .show(&mut viewport_ui, |ui| {
             ui.heading("Outliner");
+
+            // THIS is the important line
+            ui.allocate_rect(ui.available_rect_before_wrap(), egui::Sense::hover());
         });
 
     Ok(())
