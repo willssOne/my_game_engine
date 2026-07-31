@@ -1,4 +1,5 @@
 mod camera;
+mod instance;
 mod ui;
 
 use bevy::prelude::*;
@@ -38,6 +39,8 @@ fn setup(mut commands : Commands, mut meshes: ResMut<Assets<Mesh>>, mut material
     // Directional Light
     commands.spawn((
         DirectionalLight {
+            shadow_maps_enabled: true,
+            contact_shadows_enabled: true,
             ..default()
         },
     ));
