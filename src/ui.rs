@@ -33,7 +33,7 @@ fn render_instance_template(ui: &mut egui::Ui, instance: &mut InstanceTemplate) 
     });
 }
 
-fn ui_runtime(mut contexts: EguiContexts, mut state: ResMut<EditorState>, mut cameraController: Query<&CameraController>) -> Result<()> {
+fn ui_runtime(mut contexts: EguiContexts, mut state: ResMut<EditorState>, camera_controller: Query<&CameraController>) -> Result<()> {
     let ctx = contexts.ctx_mut()?;
 
     let mut viewport_ui = Ui::new(
@@ -83,7 +83,7 @@ fn ui_runtime(mut contexts: EguiContexts, mut state: ResMut<EditorState>, mut ca
         });
 
         let panel_width = outliner_panel.response.rect.width();
-        if let Ok(camera_controller) = cameraController.single() {
+        if let Ok(camera_controller) = camera_controller.single() {
             egui::Area::new("top_right_label".into())
                 .fixed_pos(egui::pos2(
                     ctx.viewport_rect().width() - panel_width - 120.0,

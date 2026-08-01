@@ -1,4 +1,6 @@
-use bevy::prelude::*;
+use bevy::core_pipeline::tonemapping::Tonemapping;
+use bevy::light::Skybox;
+use bevy::{camera, prelude::*};
 use bevy::input::mouse::{MouseMotion, MouseWheel, MouseScrollUnit};
 use bevy::window::{CursorGrabMode, CursorOptions, PrimaryWindow};
 use bevy_egui::EguiContexts;
@@ -146,7 +148,10 @@ fn camera_movement(
     }
 }
 
-fn setup_camera(mut commands: Commands) {
+fn setup_camera(
+    mut commands: Commands,
+    asset_server: Res<AssetServer>,
+) {
     let yaw = 0.0;
     let pitch = -f32::atan2(5.0, 10.0);
 
@@ -164,5 +169,16 @@ fn setup_camera(mut commands: Commands) {
             Quat::from_axis_angle(Vec3::Y, yaw)
                 * Quat::from_axis_angle(Vec3::X, pitch),
         ),
+        Msaa::Sample2,
+
+        Skybox {
+            image: Some(asset_server.load("cubemaps/skybox.ktx2")),
+            brightness: 5000.0,
+            ..default()
+        },
+
+        camera::Hdr,
+
+        Tonemapping::AcesFitted,
     ));
 }

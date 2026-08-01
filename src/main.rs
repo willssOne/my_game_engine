@@ -3,6 +3,9 @@ mod instance;
 mod ui;
 
 use bevy::prelude::*;
+use bevy::render::view::Msaa;
+use bevy::camera::Hdr;
+use bevy::core_pipeline::tonemapping::Tonemapping;
 use camera::CameraPlugin;
 use ui::GameUIPlugin;
 
@@ -24,16 +27,6 @@ fn setup(mut commands : Commands, mut meshes: ResMut<Assets<Mesh>>, mut material
         Mesh3d(meshes.add(Cuboid::new(2.0, 2.0, 2.0))),
         MeshMaterial3d(materials.add(Color::srgb(0.2,0.7,1.0))),
         Transform::from_xyz(0., 0., 0.),
-    ));
-
-    // Light
-    commands.spawn((
-        PointLight {
-            intensity: 1_500_000.0,
-            shadow_maps_enabled: true,
-            ..default()
-        },
-        Transform::from_xyz(0., 5., 10.)
     ));
 
     // Directional Light
