@@ -3,7 +3,7 @@ use bevy_egui::{ EguiContexts, EguiPlugin, EguiPrimaryContextPass };
 use bevy_egui::egui::{ self, LayerId, Ui, UiBuilder };
 
 use crate::camera::CameraController;
-use crate::instance::{ EditorState, InstanceTemplate, create_cube };
+use crate::instance::{ EditorState, InstanceTemplate, EditorContext };
 
 pub struct GameUIPlugin;
 
@@ -14,7 +14,7 @@ impl Plugin for GameUIPlugin {
                 instances: vec![InstanceTemplate {
                     name: "DirectionalLight".to_string(),
                     id: rand::random(),
-                    mesh: Mesh3d(())
+                    entity: None,
                 }],
             })
             .add_systems(EguiPrimaryContextPass, ui_runtime);
@@ -34,7 +34,11 @@ fn render_instance_template(ui: &mut egui::Ui, instance: &mut InstanceTemplate) 
     });
 }
 
-fn ui_runtime(mut contexts: EguiContexts, mut state: ResMut<EditorState>, camera_controller: Query<&CameraController>) -> Result<()> {
+fn ui_runtime(
+    mut contexts: EguiContexts,
+    mut editor: EditorContext,
+    camera_controller: Query<&CameraController>,
+) -> Result<()> {
     let ctx = contexts.ctx_mut()?;
 
     let mut viewport_ui = Ui::new(
@@ -58,11 +62,9 @@ fn ui_runtime(mut contexts: EguiContexts, mut state: ResMut<EditorState>, camera
                     top_ui.heading("Explorer");
 
                     if top_ui.button("[+] - Add Instance").clicked() {
-                        let count = state.instances.len() + 1;
-                        state.instances.push(InstanceTemplate {
-                            name: format!("Instance_{count}"),
-                            id: rand::random(),
-                        });
+                        editor.create_cube_instance(
+                            Vec3::splat(2.), 
+                            Vec3::new(0., 5., 0.));
                     }
 
                     top_ui.separator();
@@ -72,7 +74,7 @@ fn ui_runtime(mut contexts: EguiContexts, mut state: ResMut<EditorState>, camera
                         .id_salt("explorer_scroll")
                         .auto_shrink([false, false])
                         .show(top_ui, |scroll_ui| {
-                            for instance in state.instances.iter_mut() {
+                            for instance in editor.state.instances.iter_mut() {
                                 render_instance_template(scroll_ui, instance);
                             }
                         });

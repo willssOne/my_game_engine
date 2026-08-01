@@ -1,10 +1,10 @@
-use bevy::prelude::*;
+use bevy::{ecs::system::SystemParam, prelude::*};
 
 #[derive(Component, Clone, Debug)]
 pub struct InstanceTemplate {
     pub name: String,
     pub id: i32,
-    pub entity: Entity,
+    pub entity: Option<Entity>,
 }
 
 #[derive(Resource, Default)]
@@ -12,28 +12,45 @@ pub struct EditorState {
     pub instances: Vec<InstanceTemplate>,
 }
 
-pub fn create_cube_instance(
-    commands: &mut Commands,
-    meshes: &mut Assets<Mesh>,
-    materials: &mut Assets<StandardMaterial>,
-    state: &mut EditorState,
+#[derive(SystemParam)]
+pub struct EditorContext<'w, 's> {
+    pub commands: Commands<'w, 's>,
+    pub meshes: ResMut<'w, Assets<Mesh>>,
+    pub materials: ResMut<'w, Assets<StandardMaterial>>,
+    pub state: ResMut<'w, EditorState>,
+}
 
-    size: Vec3,
-    position: Vec3
-) -> Entity {
-    let entity = commands
-        .spawn((
-            Mesh3d(meshes.add(Cuboid::new(size.x, size.y, size.z))),
-            MeshMaterial3d(materials.add(Color::WHITE)),
-            Transform::from_translation(position),
-        ))
-        .id();
+impl<'w, 's> EditorContext<'w, 's> {
+    pub fn create_cube_instance(
+        &mut self,
+        size: Vec3,
+        position: Vec3,
+    ) -> Entity {
+        // Create the Bevy entity
+        let entity = self.commands
+            .spawn((
+                Mesh3d(
+                    self.meshes.add(
+                        Cuboid::new(size.x, size.y, size.z)
+                    )
+                ),
+                MeshMaterial3d(
+                    self.materials.add(Color::WHITE)
+                ),
+                Transform::from_translation(position),
+            ))
+            .id();
 
-    state.instances.push(InstanceTemplate {
-        name: format!("Cube: {}", state.instances.len()),
-        id: rand::random(),
-        entity,
-    });
+        // Create the editor's record of that entity
+        let count = self.state.instances.len();
 
-    entity
+        self.state.instances.push(InstanceTemplate {
+            name: format!("Cube: {count}"),
+            id: rand::random(),
+            entity: Some(entity),
+        });
+
+        // Return the Entity ID
+        entity
+    }
 }

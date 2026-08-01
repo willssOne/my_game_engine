@@ -1,5 +1,7 @@
+use bevy::anti_alias::taa::TemporalAntiAliasing;
 use bevy::core_pipeline::tonemapping::Tonemapping;
 use bevy::light::Skybox;
+use bevy::pbr::ScreenSpaceAmbientOcclusion;
 use bevy::{ camera, prelude::* };
 use bevy::input::mouse::{ MouseMotion, MouseWheel, MouseScrollUnit };
 use bevy::window::{ CursorGrabMode, CursorOptions, PrimaryWindow };
@@ -157,6 +159,7 @@ fn camera_movement(
 fn setup_camera(mut commands: Commands, asset_server: Res<AssetServer>) {
     let yaw = 0.0;
     let pitch = -f32::atan2(5.0, 10.0);
+    let skybox = asset_server.load("cubemaps/skybox.ktx2");
 
     commands.spawn((
         Camera3d::default(),
@@ -171,16 +174,27 @@ fn setup_camera(mut commands: Commands, asset_server: Res<AssetServer>) {
         Transform::from_xyz(0.0, 5.0, 10.0).with_rotation(
             Quat::from_axis_angle(Vec3::Y, yaw) * Quat::from_axis_angle(Vec3::X, pitch)
         ),
-        Msaa::Sample2,
+        Msaa::Off,
+        TemporalAntiAliasing::default(),
 
         Skybox {
-            image: Some(asset_server.load("cubemaps/skybox.ktx2")),
+            image: Some(skybox.clone()),
             brightness: 5000.0,
+            ..default()
+        },
+
+        // HDR environment lighting
+        EnvironmentMapLight {
+            diffuse_map: skybox.clone(),
+            specular_map: skybox,
+            intensity: 1.0,
             ..default()
         },
 
         camera::Hdr,
 
         Tonemapping::AcesFitted,
+
+        ScreenSpaceAmbientOcclusion::default(),
     ));
 }

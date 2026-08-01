@@ -2,7 +2,7 @@ mod camera;
 mod instance;
 mod ui;
 
-use bevy::{math::VectorSpace, prelude::*};
+use bevy::{ math::VectorSpace, prelude::* };
 use bevy::render::view::Msaa;
 use bevy::camera::Hdr;
 use bevy::core_pipeline::tonemapping::Tonemapping;
@@ -10,7 +10,7 @@ use rand::Rng;
 use camera::CameraPlugin;
 use ui::GameUIPlugin;
 
-use crate::instance::{create_cube};
+use crate::instance::{ EditorState, EditorContext };
 
 fn main() {
     App::new()
@@ -21,25 +21,28 @@ fn main() {
         .run();
 }
 
-fn setup(
-    mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>
-) {
+fn setup(mut e: EditorContext) {
     println!("Setup!!");
 
     // cube
-    create_cube(&mut commands, &mut meshes, &mut materials, Vec3::new(2.,2.,2.), Vec3::ZERO);
+    e.create_cube_instance(Vec3::new(2.0, 2.0, 2.0), Vec3::ZERO);
 
     //plane
-    commands.spawn((
-        Mesh3d(meshes.add(Plane3d::default().mesh().size(10.0, 10.0))),
-        MeshMaterial3d(materials.add(Color::WHITE)),
+    e.commands.spawn((
+        Mesh3d(e.meshes.add(Plane3d::default().mesh().size(10.0, 10.0))),
+        MeshMaterial3d(e.materials.add(Color::WHITE)),
         Transform::from_xyz(0.0, -1.0, 0.0),
     ));
 
+    // ambient light
+    e.commands.insert_resource(GlobalAmbientLight {
+        color: Color::srgb(0.8, 0.85, 1.0),
+        brightness: 100.0,
+        ..default()
+    });
+
     // Directional Light
-    commands.spawn((
+    e.commands.spawn((
         DirectionalLight {
             shadow_maps_enabled: true,
             contact_shadows_enabled: true,
