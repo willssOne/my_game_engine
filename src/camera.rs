@@ -1,8 +1,8 @@
 use bevy::core_pipeline::tonemapping::Tonemapping;
 use bevy::light::Skybox;
-use bevy::{camera, prelude::*};
-use bevy::input::mouse::{MouseMotion, MouseWheel, MouseScrollUnit};
-use bevy::window::{CursorGrabMode, CursorOptions, PrimaryWindow};
+use bevy::{ camera, prelude::* };
+use bevy::input::mouse::{ MouseMotion, MouseWheel, MouseScrollUnit };
+use bevy::window::{ CursorGrabMode, CursorOptions, PrimaryWindow };
 use bevy_egui::EguiContexts;
 
 #[derive(Component)]
@@ -14,7 +14,7 @@ pub struct CameraController {
     pub yaw: f32,
     pub pitch: f32,
     pub camera_look_button: MouseButton,
-    pub speed: f32
+    pub speed: f32,
 }
 
 impl Default for CameraController {
@@ -33,8 +33,10 @@ pub struct CameraPlugin;
 
 impl Plugin for CameraPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, setup_camera)
-            .add_systems(Update, (grab_cursor, camera_look, camera_movement).chain());
+        app.add_systems(Startup, setup_camera).add_systems(
+            Update,
+            (grab_cursor, camera_look, camera_movement).chain()
+        );
     }
 }
 
@@ -42,7 +44,7 @@ fn grab_cursor(
     mut contexts: EguiContexts,
     mut cursor_options: Single<&mut CursorOptions, With<PrimaryWindow>>,
     mouse: Res<ButtonInput<MouseButton>>,
-    camera: Single<&CameraController, With<MainCamera>>,
+    camera: Single<&CameraController, With<MainCamera>>
 ) -> Result {
     let ctx = contexts.ctx_mut()?;
 
@@ -68,7 +70,7 @@ fn camera_look(
     mouse: Res<ButtonInput<MouseButton>>,
     mut mouse_motion: MessageReader<MouseMotion>,
     mut mouse_wheel: MessageReader<MouseWheel>,
-    mut camera: Single<(&mut Transform, &mut CameraController), With<MainCamera>>,
+    mut camera: Single<(&mut Transform, &mut CameraController), With<MainCamera>>
 ) -> Result {
     let ctx = contexts.ctx_mut()?;
     let (transform, controller) = &mut *camera;
@@ -79,6 +81,8 @@ fn camera_look(
         mouse_wheel.clear();
         return Ok(());
     }
+
+    let old_controller_speed = controller.speed;
 
     // ---------- scroll ----------
     for event in mouse_wheel.read() {
@@ -93,7 +97,9 @@ fn camera_look(
     }
 
     controller.speed = controller.speed.clamp(0.1, 10.0);
-    println!("new camera speed: {}", controller.speed);
+    if controller.speed != old_controller_speed {
+        println!("new camera speed: {}", controller.speed);
+    }
 
     // ---------- look ----------
     let mut delta = Vec2::ZERO;
@@ -110,8 +116,8 @@ fn camera_look(
     controller.pitch = controller.pitch.clamp(-1.54, 1.54);
 
     transform.rotation =
-        Quat::from_axis_angle(Vec3::Y, controller.yaw)
-        * Quat::from_axis_angle(Vec3::X, controller.pitch);
+        Quat::from_axis_angle(Vec3::Y, controller.yaw) *
+        Quat::from_axis_angle(Vec3::X, controller.pitch);
 
     Ok(())
 }
@@ -119,8 +125,8 @@ fn camera_look(
 fn camera_movement(
     keyboard: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
-    mut camera: Single<(&mut Transform, &CameraController), With<MainCamera>>,) 
-{
+    mut camera: Single<(&mut Transform, &CameraController), With<MainCamera>>
+) {
     let speed = camera.1.speed;
     let mut movement = Vec3::ZERO;
 
@@ -148,10 +154,7 @@ fn camera_movement(
     }
 }
 
-fn setup_camera(
-    mut commands: Commands,
-    asset_server: Res<AssetServer>,
-) {
+fn setup_camera(mut commands: Commands, asset_server: Res<AssetServer>) {
     let yaw = 0.0;
     let pitch = -f32::atan2(5.0, 10.0);
 
@@ -166,8 +169,7 @@ fn setup_camera(
             ..default()
         },
         Transform::from_xyz(0.0, 5.0, 10.0).with_rotation(
-            Quat::from_axis_angle(Vec3::Y, yaw)
-                * Quat::from_axis_angle(Vec3::X, pitch),
+            Quat::from_axis_angle(Vec3::Y, yaw) * Quat::from_axis_angle(Vec3::X, pitch)
         ),
         Msaa::Sample2,
 

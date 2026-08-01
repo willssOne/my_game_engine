@@ -3,7 +3,7 @@ use bevy_egui::{ EguiContexts, EguiPlugin, EguiPrimaryContextPass };
 use bevy_egui::egui::{ self, LayerId, Ui, UiBuilder };
 
 use crate::camera::CameraController;
-use crate::instance::{ EditorState, InstanceTemplate };
+use crate::instance::{ EditorState, InstanceTemplate, create_cube };
 
 pub struct GameUIPlugin;
 
@@ -14,6 +14,7 @@ impl Plugin for GameUIPlugin {
                 instances: vec![InstanceTemplate {
                     name: "DirectionalLight".to_string(),
                     id: rand::random(),
+                    mesh: Mesh3d(())
                 }],
             })
             .add_systems(EguiPrimaryContextPass, ui_runtime);
