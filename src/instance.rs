@@ -1,4 +1,7 @@
 use bevy::{ecs::system::SystemParam, prelude::*};
+use bevy::picking::prelude::*;
+
+use crate::on_click_select;
 
 #[derive(Component, Clone, Debug)]
 pub struct InstanceTemplate {
@@ -38,7 +41,9 @@ impl<'w, 's> EditorContext<'w, 's> {
                     self.materials.add(Color::WHITE)
                 ),
                 Transform::from_translation(position),
+                TransformGizmoFocus,
             ))
+            .observe(on_click_select)
             .id();
 
         // Create the editor's record of that entity

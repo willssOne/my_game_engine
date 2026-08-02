@@ -7,6 +7,8 @@ use bevy::input::mouse::{ MouseMotion, MouseWheel, MouseScrollUnit };
 use bevy::window::{ CursorGrabMode, CursorOptions, PrimaryWindow };
 use bevy_egui::EguiContexts;
 
+use crate::instance::EditorContext;
+
 #[derive(Component)]
 pub struct MainCamera;
 
@@ -77,7 +79,6 @@ fn camera_look(
     let ctx = contexts.ctx_mut()?;
     let (transform, controller) = &mut *camera;
 
-    // Don't look / scroll when button isn't held or pointer is over egui
     if !mouse.pressed(controller.camera_look_button) || ctx.is_pointer_over_egui() {
         mouse_motion.clear();
         mouse_wheel.clear();
@@ -86,7 +87,6 @@ fn camera_look(
 
     let old_controller_speed = controller.speed;
 
-    // ---------- scroll ----------
     for event in mouse_wheel.read() {
         match event.unit {
             MouseScrollUnit::Line => {
@@ -103,7 +103,6 @@ fn camera_look(
         println!("new camera speed: {}", controller.speed);
     }
 
-    // ---------- look ----------
     let mut delta = Vec2::ZERO;
     for event in mouse_motion.read() {
         delta += event.delta;
@@ -156,12 +155,11 @@ fn camera_movement(
     }
 }
 
-fn setup_camera(mut commands: Commands, asset_server: Res<AssetServer>) {
+fn setup_camera(mut e: EditorContext) {
     let yaw = 0.0;
     let pitch = -f32::atan2(5.0, 10.0);
-    let skybox = asset_server.load("cubemaps/skybox.ktx2");
 
-    commands.spawn((
+    e.commands.spawn((
         Camera3d::default(),
         MainCamera,
         CameraController {
@@ -174,27 +172,11 @@ fn setup_camera(mut commands: Commands, asset_server: Res<AssetServer>) {
         Transform::from_xyz(0.0, 5.0, 10.0).with_rotation(
             Quat::from_axis_angle(Vec3::Y, yaw) * Quat::from_axis_angle(Vec3::X, pitch)
         ),
-        Msaa::Off,
-        TemporalAntiAliasing::default(),
-
-        Skybox {
-            image: Some(skybox.clone()),
-            brightness: 5000.0,
+        TransformGizmoCamera,
+        ScreenSpaceAmbientOcclusion {
+            quality_level: bevy::pbr::ScreenSpaceAmbientOcclusionQualityLevel::Ultra,
             ..default()
         },
-
-        // HDR environment lighting
-        EnvironmentMapLight {
-            diffuse_map: skybox.clone(),
-            specular_map: skybox,
-            intensity: 1.0,
-            ..default()
-        },
-
-        camera::Hdr,
-
-        Tonemapping::AcesFitted,
-
-        ScreenSpaceAmbientOcclusion::default(),
+        
     ));
 }
