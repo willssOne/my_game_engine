@@ -2,24 +2,19 @@ mod camera;
 mod instance;
 mod ui;
 
-use bevy::{ math::VectorSpace, prelude::* };
-use bevy::render::view::Msaa;
-use bevy::camera::Hdr;
-use bevy::core_pipeline::tonemapping::Tonemapping;
+use bevy::{ prelude::* };
 use bevy::picking::{
     mesh_picking::MeshPickingPlugin,
     pointer::PointerButton,
 };
-use rand::Rng;
 use camera::CameraPlugin;
 use ui::GameUIPlugin;
 use bevy::gizmos::transform_gizmo::{
-    TransformGizmoCamera,
     TransformGizmoFocus,
     TransformGizmoPlugin,
 };
 
-use crate::instance::{ EditorState, EditorContext };
+use crate::instance::{ EditorContext };
 
 fn main() {
     App::new()

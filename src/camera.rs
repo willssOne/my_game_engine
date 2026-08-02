@@ -1,8 +1,9 @@
 use bevy::anti_alias::taa::TemporalAntiAliasing;
 use bevy::core_pipeline::tonemapping::Tonemapping;
 use bevy::light::Skybox;
+use bevy::core_pipeline::prepass::{DepthPrepass, NormalPrepass};
 use bevy::pbr::ScreenSpaceAmbientOcclusion;
-use bevy::{ camera, prelude::* };
+use bevy::{ prelude::* };
 use bevy::input::mouse::{ MouseMotion, MouseWheel, MouseScrollUnit };
 use bevy::window::{ CursorGrabMode, CursorOptions, PrimaryWindow };
 use bevy_egui::EguiContexts;
@@ -177,6 +178,8 @@ fn setup_camera(mut e: EditorContext) {
             quality_level: bevy::pbr::ScreenSpaceAmbientOcclusionQualityLevel::Ultra,
             ..default()
         },
-        
+        Msaa::Off,
+        DepthPrepass,
+        NormalPrepass,
     ));
 }
