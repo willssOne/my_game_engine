@@ -38,10 +38,12 @@ pub struct CameraPlugin;
 
 impl Plugin for CameraPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, setup_camera).add_systems(
-            Update,
-            (grab_cursor, camera_look, camera_movement).chain()
-        );
+        app.add_systems(Startup, setup_camera)
+            .add_systems(PostStartup, setup_gizmo_camera)
+            .add_systems(
+                Update,
+                (grab_cursor, camera_look, camera_movement).chain()
+            );
     }
 }
 
@@ -153,6 +155,15 @@ fn camera_movement(
 
     if movement != Vec3::ZERO {
         camera.0.translation += movement.normalize() * speed * time.delta_secs();
+    }
+}
+
+// SSAO needs MSAA off, but the transform gizmo draws with its own camera, which has MSAA on
+// and clears the screen. Without this it covers the whole scene.
+fn setup_gizmo_camera(mut cameras: Query<(&mut Camera, &mut Msaa), Without<MainCamera>>) {
+    for (mut camera, mut msaa) in &mut cameras {
+        camera.clear_color = ClearColorConfig::None;
+        *msaa = Msaa::Off;
     }
 }
 
